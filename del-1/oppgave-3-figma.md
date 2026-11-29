@@ -1,10 +1,10 @@
-# Oppgave 3: Remote server med Figma (7 min)
+# Oppgave 3: Remote server med Figma
 
 **Mål:** Koble deg på en ekte remote MCP-server med innlogging, og bruk den sammen med skillen fra oppgave 2.
 
 > **Viktig:** Figma begrenser hvor mange MCP-kall du kan gjøre, særlig på gratisplan eller med View-sete. Gjør bare kallene oppgaven ber om. Har du lite tilgang, jobb sammen med sidemannen.
 
-## 3a – Legg til serveren selv (3 min)
+## 3a – Legg til serveren selv
 
 Denne gangen legger du til serveren selv, så du vet hvordan du gjør det neste gang.
 
@@ -26,7 +26,7 @@ Kjør så `opencode mcp auth figma` og logg inn i nettleseren.
 
 > **Spørsmål:** Hva er forskjellen på hvordan du la til denne serveren og `everything`?
 
-## 3b – Hent et design (4 min)
+## 3b – Hent et design
 
 Be agenten:
 
