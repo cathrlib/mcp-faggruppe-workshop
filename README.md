@@ -1,16 +1,16 @@
 # MCP-workshop
 
-Lær hvordan du kobler deg opp mot en MCP-server: først en lokal server (Playwright), så to remote servere (Figma og GitHub), og til slutt en server du velger selv.
+Lær hvordan du kobler deg opp mot en MCP-server: først en lokal server (Playwright), så en remote server (Figma), og til slutt en server du velger selv.
 
 ## Del 1
 
 1. [Oppgave 1: Koble til en lokal MCP-server](del-1/oppgave-1-lokal-server.md)
-2. [Oppgave 2: Koble til en remote MCP-server (Figma og GitHub)](del-1/oppgave-2-remote-server.md)
+2. [Oppgave 2: Koble til en remote MCP-server (Figma)](del-1/oppgave-2-remote-server.md)
 3. [Oppgave 3: På egen hånd](del-1/oppgave-3-pa-egen-hand.md)
 
 ## Før du begynner
 
 1. Sjekk at du har Node.js: `node --version` Mangler du det, installer en LTS-versjon fra [nodejs.org](https://nodejs.org)
 2. Klon dette repoet og start `claude` eller `opencode` i repo-mappen
-3. Logg inn på Figma i nettleseren og åpne workshop-filen (lenke kommer)
-4. Sjekk at du er logget inn på GitHub i nettleseren
+3. Installer avhengighetene til julekalender-appen: `cd julekalender && npm install`
+4. Logg inn på Figma i nettleseren og åpne [workshop-filen](https://www.figma.com/design/MRrv4ypgJDRXNi4O0GmhIX/MCP-workshop-%E2%80%93-Julekalender)

@@ -1,21 +1,18 @@
-# Oppgave 2: Koble til en remote MCP-server
+# Oppgave 2: Koble til en remote MCP-server Figma
 
-**Mål:** Koble deg på ekte MCP-servere som kjører på internett, og lær de to vanligste måtene å logge inn på.
+En **remote server** kjører hos noen andre, så du gir verktøyet en **URL** i stedet for en kommando. Figma-serveren henter _dine_ filer, så du må logge inn med **OAuth**: du logger inn i nettleseren, og verktøyet tar vare på innloggingen for deg.
 
-En **remote server** kjører hos noen andre. Du trenger ingen kommando, bare en **URL**. Til gjengjeld må du bevise hvem du er:
+Vi bruker en julekalender 🎄. I Figma-filen ligger en ferdig designet kalender. Du skal få agenten til å bygge den i React (2b).
 
-- **OAuth:** du logger inn i nettleseren, og verktøyet tar vare på innloggingen. (Figma)
-- **Token:** du lager en nøkkel selv og sender den med i en header. (GitHub)
-
-Gjør gjerne begge. Har du bare tid til én, velg den du tror du får mest bruk for.
+Figma-fil: <https://www.figma.com/design/MRrv4ypgJDRXNi4O0GmhIX/MCP-workshop-%E2%80%93-Julekalender>
 
 ---
 
-## 2a – Figma (innlogging med OAuth)
+## 2a – Koble til og logg inn
 
-> **Viktig:** Figma begrenser hvor mange MCP-kall du kan gjøre, særlig på gratisplan eller med View-sete. Gjør bare kallene oppgaven ber om.
+Stå i repo-mappen.
 
-**Claude Code:**
+**Claude Code**:
 
 ```bash
 claude mcp add --transport http figma https://mcp.figma.com/mcp
@@ -23,12 +20,23 @@ claude mcp add --transport http figma https://mcp.figma.com/mcp
 
 Start `claude`, skriv `/mcp`, velg `figma` og logg inn i nettleseren.
 
-**OpenCode:** legg til dette under `mcp` i `opencode.json`:
+> **Tips:** Har du koblet Figma til claude.ai, kan du se to Figma-servere i `/mcp`. Det går fint, men sjekk at det er den du nettopp la til (`figma`) som er tilkoblet.
+
+**OpenCode** – legg til `figma` ved siden av `playwright` i `opencode.json`. Husk kommaet mellom dem:
 
 ```json
-"figma": {
-  "type": "remote",
-  "url": "https://mcp.figma.com/mcp"
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "playwright": {
+      "type": "local",
+      "command": ["npx", "@playwright/mcp@latest"]
+    },
+    "figma": {
+      "type": "remote",
+      "url": "https://mcp.figma.com/mcp"
+    }
+  }
 }
 ```
 
@@ -37,79 +45,48 @@ Kjør så `opencode mcp auth figma` og logg inn i nettleseren.
 **Test:**
 
 ```
-Bruk Figma-verktøyet whoami og fortell meg hvem jeg er logget inn som, og hvilken plan jeg har.
+Bruk Figma-verktøyet whoami og fortell meg hvem jeg er logget inn som, og hvilket sete jeg har i Bekk-organisasjonen.
 ```
 
-Deretter:
-
-```
-Hent denne framen fra Figma og beskriv hva den inneholder: <LENKE TIL FRAME>
-```
-
-<!-- TODO: legg inn lenke til en frame i workshop-filen -->
-
-> **Spørsmål:** Hva er forskjellen på hvordan du la til denne serveren og Playwright i oppgave 1?
-
-<details>
-<summary>Svar</summary>
-
-Playwright er en lokal server: du ga verktøyet en *kommando*, og verktøyet startet programmet på maskinen din. Figma er en remote server: du ga verktøyet en *URL*, og serveren kjører hos Figma. Derfor måtte du også logge inn.
-</details>
+> **Pass på antall kall:** Figma begrenser hvor mange MCP-kall du kan gjøre, og grensen avhenger av setet ditt. Hver gang agenten bruker et Figma-verktøy, er det ett kall. Hold deg til promptene i oppgaven, og unngå å be agenten prøve på nytt mange ganger.
 
 ---
 
-## 2b – GitHub (innlogging med token)
+## 2b – Fra design til kode
 
-GitHub sin MCP-server lar agenten lese repoer, issues og pull requests.
+I mappen `julekalender/` ligger en nesten tom React-app.
 
-**1. Lag et token.** Gå til GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
-
-- Gi det et navn, for eksempel `mcp-workshop`, og kort levetid (for eksempel 7 dager).
-- Under **Repository access**, velg **Public repositories**. Da kan tokenet bare lese offentlige repoer, og det holder for denne oppgaven.
-
-**2. Legg tokenet i en miljøvariabel** i terminalen, så du slipper å lime det inn i kommandoer:
+**1. Start appen** i en egen terminal (den må kjøre mens du jobber):
 
 ```bash
-export GITHUB_PAT=<tokenet ditt>
+cd julekalender
+npm run dev
 ```
 
-**3. Legg til serveren.**
+Åpne <http://localhost:5173>. Der står det bare «Julekalender kommer her».
 
-**Claude Code:**
+**2. Se på designet.** Åpne [Figma-filen](https://www.figma.com/design/MRrv4ypgJDRXNi4O0GmhIX/MCP-workshop-%E2%80%93-Julekalender). Den har to sider (velg dem øverst i panelet til venstre):
 
-```bash
-claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
-  --header "Authorization: Bearer $GITHUB_PAT"
-```
+- **Julekalender:** hele kalenderen med 24 luker. Luke 1 er åpen, resten er lukket.
+- **Komponenter:** komponenten `Kalenderluke`, «oppskriften» alle lukene er laget av. Den har to varianter: **Åpen** og **Lukket**.
 
-**OpenCode:** legg til dette under `mcp` i `opencode.json`:
+**3. Kopier lenken til kalenderen.** Agenten trenger å vite _hvilken_ frame den skal bygge. Det forteller du med en lenke til akkurat den framen:
 
-```json
-"github": {
-  "type": "remote",
-  "url": "https://api.githubcopilot.com/mcp/",
-  "headers": {
-    "Authorization": "Bearer {env:GITHUB_PAT}"
-  }
-}
-```
+1. Gå til siden **Julekalender**.
+2. Klikk på navnet **Julekalender** rett over kalenderen (eller velg den i lagpanelet til venstre). Hele kalenderen skal få en blå ramme.
+3. Høyreklikk og velg **Copy link to selection**.
 
-`{env:GITHUB_PAT}` betyr at OpenCode henter verdien fra miljøvariabelen. Selve tokenet havner aldri i filen.
+Sjekk at lenken inneholder `node-id=11-18`. Det er ID-en til kalender-framen. Står det noe annet, har du markert noe annet enn hele kalenderen.
 
-**4. Test:**
+**4. Be agenten implementere den.** Start verktøyet i **repo-mappen** (der du la til serverne), og skriv:
 
 ```
-Bruk GitHub-MCP-en og finn de 3 siste åpne issuene i repoet modelcontextprotocol/servers.
+Implementer julekalenderen fra Figma i julekalender-appen, og vis den på forsiden: <LIM INN LENKEN HER>
 ```
 
-> **Diskuter med sidemannen:**
-> - Hvorfor er det lurt å lage tokenet med så lite tilgang og så kort levetid som mulig?
-> - Agenten bruker nå *din* innlogging. Hva betyr det for hvilke servere du bør stole på?
+```
+https://www.figma.com/design/MRrv4ypgJDRXNi4O0GmhIX/MCP-workshop-%E2%80%93-Julekalender?node-id=11-18
+```
 
-<details>
-<summary>Svar</summary>
+**5. Se resultatet** på <http://localhost:5173>. Ligner det på designet i Figma?
 
-Agenten kan gjøre alt tokenet har lov til. Lekker tokenet, eller gjør agenten noe du ikke ba om, er skaden begrenset til det tokenet gir tilgang til. Det samme gjelder alle MCP-servere: de handler på dine vegne, så bruk offisielle servere fra leverandører du stoler på, og gi dem minst mulig tilgang.
-</details>
-
-**Ekstra:** Prøv å legge GitHub-serveren i `.mcp.json` med scope `project` (`--scope project`). Se i filen: står tokenet ditt der i klartekst? Hvorfor er det et problem hvis du committer filen? Se oppgave 3 for hvordan man løser det.

@@ -1,6 +1,6 @@
 # Oppgave 1: Koble til en lokal MCP-server
 
-**Mål:** Legg til din første MCP-server selv, sjekk at den virker, og bruk den.
+**Mål:** Legg til din første MCP-server selv, bruk den via agenten, og bruk den så selv med Inspector, uten AI.
 
 Vi bruker **Playwright MCP**, en server fra Microsoft som lar agenten styre en nettleser: åpne sider, klikke, fylle ut skjemaer og ta skjermbilder. Den er nyttig i utvikling, for eksempel for å la agenten teste appen du lager på `localhost`.
 
@@ -10,7 +10,7 @@ En **lokal server** er et program som kjører på din maskin. Du forteller verkt
 
 Stå i repo-mappen.
 
-**Claude Code** – kjør i terminalen (ikke inne i Claude Code):
+**Claude Code**:
 
 ```bash
 claude mcp add playwright -- npx @playwright/mcp@latest
@@ -33,23 +33,14 @@ claude mcp add playwright -- npx @playwright/mcp@latest
 }
 ```
 
-> **Spørsmål:** Hva tror du `npx` gjør?
-
-<details>
-<summary>Svar</summary>
-
-`npx` laster ned en npm-pakke (hvis du ikke har den fra før) og kjører den. Derfor trenger du ikke installere serveren selv. `@latest` betyr at du alltid får nyeste versjon.
-
-</details>
-
-## 1b – Sjekk at den er tilkoblet
+**Sjekk at serveren er tilkoblet**:
 
 - **Claude Code:** kjør `claude mcp list`, eller start `claude` og skriv `/mcp`.
 - **OpenCode:** kjør `opencode mcp list`.
 
-Står `playwright` som tilkoblet? Bra!
+`playwright` skal stå som tilkoblet i listen.
 
-## 1c – Bruk serveren
+## 1b – Bruk serveren
 
 Start verktøyet og skriv:
 
@@ -65,14 +56,31 @@ Prøv gjerne en oppfølging:
 Ta et skjermbilde av siden.
 ```
 
-> **Diskuter med sidemannen:**
->
-> - Du skrev aldri hvilket verktøy agenten skulle bruke. Hvordan visste den det?
+## 1c – Gjør det samme selv med Inspector
+
+MCP Inspector lar deg teste en MCP-server direkte, **uten AI**. Den viser alle verktøyene serveren har, og lar deg kjøre dem selv.
+
+**Stopp Playwright-serveren først.** Claude Code og OpenCode stopper serveren når du avslutter dem. Skriv `/exit` i chatten (eller trykk `Ctrl+C` to ganger). Hvis ikke kan den gamle serveren fortsatt holde på nettleseren, og Inspector-kopien får ikke åpnet den.
+
+Åpne en ny terminal og kjør:
+
+```bash
+npx @modelcontextprotocol/inspector npx @playwright/mcp@latest
+```
+
+Inspector åpnes i nettleseren. Hvis ikke, åpne lenken som skrives ut i terminalen. Inspector leser ikke oppsettet ditt fra 1a. Den starter sin egen kopi av serveren med kommandoen du ga den.
+
+1. Slå på bryteren ved serveren, så den kobler til.
+2. Finn verktøylisten (**Tools**). Dette er nøyaktig den samme listen agenten leste i 1b.
+3. Velg `browser_navigate`, skriv `https://modelcontextprotocol.io` i `url`-feltet og kjør verktøyet. Nå styrer _du_ nettleseren, ikke agenten.
+4. Finn hovedoverskriften i svaret. Tips: let etter `heading` med `level=1`.
+
+> **Spørsmål:** Hva er forskjellen på det du gjorde i Inspector og det agenten gjorde i 1b?
 
 <details>
 <summary>Svar</summary>
 
-Når verktøyet kobler seg til serveren, spør det: «hva kan du gjøre?». Serveren svarer med en liste over verktøy, med navn, beskrivelse og hvilke input-felt de tar. Modellen leser den listen og velger verktøy selv. Verktøyet (Claude Code/OpenCode) utfører kallet.
+Begge snakker med den samme serveren og bruker de samme verktøyene. I Inspector velger du selv verktøy og fyller inn feltene. Via Claude Code/OpenCode gjør modellen det for deg, basert på beskrivelsene i verktøylisten.
 
 </details>
 
@@ -93,30 +101,3 @@ Det finnes tre scopes:
 | `user`             | Bare deg, i alle prosjekter       | `~/.claude.json`     |
 
 **OpenCode:** serveren ligger i `opencode.json` i repoet, altså delt med alle som kloner det. Vil du ha den bare for deg selv i alle prosjekter, legger du den i `~/.config/opencode/opencode.json`.
-
-> **Spørsmål:** Hvilket scope ville du brukt for en server hele teamet trenger? Og for en server du bare tester selv?
-
-## Ekstra: Se inni serveren med Inspector
-
-MCP Inspector lar deg teste en MCP-server direkte, **uten AI**. MCP Inspector viser alle verktøyene en MCP-server har, og lar deg kjøre dem selv, uten AI.
-
-Åpne en ny terminal og kjør:
-
-```bash
-npx @modelcontextprotocol/inspector npx @playwright/mcp@latest
-```
-
-Inspector åpnes i nettleseren. Hvis ikke, åpne lenken som skrives ut i terminalen.
-
-1. Trykk **Connect**.
-2. Gå til **Tools** og trykk **List Tools**. Dette er nøyaktig den samme listen agenten leste i 1c.
-3. Finn `browser_navigate`, skriv inn en URL og trykk **Run Tool**. Nå styrer _du_ nettleseren, ikke agenten.
-
-> **Spørsmål:** Hva er forskjellen på det du gjorde i Inspector og det agenten gjorde i 1c?
-
-<details>
-<summary>Svar</summary>
-
-Begge snakker med den samme serveren og bruker de samme verktøyene. I Inspector velger du selv verktøy og fyller inn feltene. Via Claude Code/OpenCode gjør modellen det for deg, basert på beskrivelsene i verktøylisten.
-
-</details>

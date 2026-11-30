@@ -36,7 +36,7 @@ Vil du at alle som kloner et repo skal få samme server, legger du den i repoet:
 
 Hemmeligheter som tokens skal **aldri** committes. Bruk miljøvariabler i stedet:
 
-- `.mcp.json`: `"Authorization": "Bearer ${GITHUB_PAT}"`
-- `opencode.json`: `"Authorization": "Bearer {env:GITHUB_PAT}"`
+- `.mcp.json`: `"Authorization": "Bearer ${API_TOKEN}"`
+- `opencode.json`: `"Authorization": "Bearer {env:API_TOKEN}"`
 
 Da må hver person sette sin egen miljøvariabel, men konfigurasjonen kan deles.
