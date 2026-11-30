@@ -2,9 +2,18 @@
 
 **Mål:** Legg til din første MCP-server selv, bruk den via agenten, og bruk den så selv med Inspector, uten AI.
 
-Vi bruker **Playwright MCP**, en server fra Microsoft som lar agenten styre en nettleser: åpne sider, klikke, fylle ut skjemaer og ta skjermbilder. Den er nyttig i utvikling, for eksempel for å la agenten teste appen du lager på `localhost`.
+En **lokal server** er et program som kjører på din maskin. Du forteller verktøyet ditt _hvilken kommando_ som starter serveren, så starter verktøyet den for deg i bakgrunnen:
 
-En **lokal server** er et program som kjører på din maskin. Du forteller verktøyet ditt _hvilken kommando_ som starter serveren, så starter verktøyet den for deg. Playwright må være lokal fordi den styrer en nettleser på _din_ maskin.
+```
+Claude Code / OpenCode ──starter──▶ MCP-server ──gjør jobben──▶ for eksempel en nettleser
+       (klient)                    (på DIN maskin)
+                ◀──── snakker sammen via stdio ────▶
+```
+
+- Klienten (Claude Code eller OpenCode) og serveren sender meldinger til hverandre via **stdio** (standard input/output): tekst inn og ut av programmet.
+- Serveren lever bare så lenge klienten kjører. Avslutter du Claude Code eller OpenCode, stopper serveren også.
+
+Vi bruker **Playwright MCP**, en server fra Microsoft som lar agenten styre en nettleser: åpne sider, klikke, skrive i felt og ta skjermbilder. Den må være lokal fordi den styrer en nettleser på _din_ maskin. I hverdagen er den nyttig for å la agenten teste appen du lager på `localhost`.
 
 ## 1a – Legg til serveren
 
@@ -42,62 +51,53 @@ claude mcp add playwright -- npx @playwright/mcp@latest
 
 ## 1b – Bruk serveren
 
+Vi bruker [TodoMVC](https://demo.playwright.dev/todomvc), en enkel gjøremålsliste som Playwright-teamet har laget for å vise fram verktøyet sitt.
+
 Start verktøyet og skriv:
 
 ```
-Bruk Playwright til å åpne https://modelcontextprotocol.io og fortell meg hva som står i hovedoverskriften.
+Bruk Playwright til å åpne https://demo.playwright.dev/todomvc, legg til tre gjøremål for julen, og marker ett av dem som ferdig. Ta et skjermbilde til slutt.
 ```
 
-Et nettleservindu åpnes, og agenten navigerer selv. Se på verktøykallene agenten gjør i terminalen. Legg merke til at navnene inneholder serverens navn (for eksempel `playwright` + `browser_navigate`).
+Et nettleservindu åpnes, og agenten skriver og klikker selv. Se på verktøykallene agenten gjør i terminalen. Legg merke til at navnene inneholder serverens navn (for eksempel `playwright` + `browser_navigate`).
 
-Prøv gjerne en oppfølging:
+**Se hva agenten så.** Playwright lagrer arbeidsfiler i mappen `.playwright-mcp/` i repoet:
 
-```
-Ta et skjermbilde av siden.
-```
+- **`page-….yml`:** en tekstversjon av siden etter hvert steg agenten tok. Åpne dem i rekkefølge, så ser du listen vokse og at gjøremålet blir `[checked]`. Det er denne teksten modellen leser for å vite hvordan siden ser ut. Den ser ikke et bilde.
+- **`console-….log`:** meldinger fra nettleserens konsoll, det samme du ser i DevTools. Når agenten tester din egen app, kan den finne JavaScript-feil her.
+
+Legg merke til `ref`-ene (for eksempel `[ref=e8]` på tekstfeltet). Agenten bruker dem for å peke på akkurat det elementet den vil skrive i eller klikke på. Du trenger dem i 1c.
 
 ## 1c – Gjør det samme selv med Inspector
 
 MCP Inspector lar deg teste en MCP-server direkte, **uten AI**. Den viser alle verktøyene serveren har, og lar deg kjøre dem selv.
 
-**Stopp Playwright-serveren først.** Claude Code og OpenCode stopper serveren når du avslutter dem. Skriv `/exit` i chatten (eller trykk `Ctrl+C` to ganger). Hvis ikke kan den gamle serveren fortsatt holde på nettleseren, og Inspector-kopien får ikke åpnet den.
-
 Åpne en ny terminal og kjør:
 
 ```bash
-npx @modelcontextprotocol/inspector npx @playwright/mcp@latest
+npx @modelcontextprotocol/inspector npx @playwright/mcp@latest --isolated
 ```
 
 Inspector åpnes i nettleseren. Hvis ikke, åpne lenken som skrives ut i terminalen. Inspector leser ikke oppsettet ditt fra 1a. Den starter sin egen kopi av serveren med kommandoen du ga den.
 
+`--isolated` gir Inspector-kopien en helt ny nettleser som glemmer alt når den stopper. Uten den gjenbruker Playwright den samme nettleserprofilen hver gang, med gjøremål, cookies og innlogginger fra 1b.
+
 1. Slå på bryteren ved serveren, så den kobler til.
 2. Finn verktøylisten (**Tools**). Dette er nøyaktig den samme listen agenten leste i 1b.
-3. Velg `browser_navigate`, skriv `https://modelcontextprotocol.io` i `url`-feltet og kjør verktøyet. Nå styrer _du_ nettleseren, ikke agenten.
-4. Finn hovedoverskriften i svaret. Tips: let etter `heading` med `level=1`.
+3. Velg `browser_navigate`, skriv `https://demo.playwright.dev/todomvc` i `url`-feltet og kjør verktøyet. Nå styrer _du_ nettleseren, ikke agenten.
+4. Se på svaret. Det inneholder ikke selve siden, bare en lenke til en snapshot-fil i `.playwright-mcp/`, akkurat som filene du så i 1b.
+5. Velg `browser_snapshot` og kjør den uten å fylle inn noe. Nå får du tekstversjonen av siden rett i svaret. Finn tekstfeltet: let etter `textbox "What needs to be done?"` og noter `ref`-verdien (for eksempel `e8`).
+6. Velg `browser_type`. Skriv `ref`-verdien fra steg 5 i `target`-feltet, bare selve verdien (for eksempel `e8`, ikke `ref=e8`). Skriv et gjøremål i `text`, f.eks: `Pakke inn gaver`, slå på `submit` (det trykker Enter) og kjør verktøyet. Gjøremålet dukker opp i nettleseren.
 
-> **Spørsmål:** Hva er forskjellen på det du gjorde i Inspector og det agenten gjorde i 1b?
+### Hva har du egentlig gjort?
 
-<details>
-<summary>Svar</summary>
+- **1a:** Du ga klienten en _kommando_ som starter serveren.
+- **1b:** Klienten hentet verktøylisten fra serveren, og modellen valgte verktøy og fylte inn feltene.
+- **1c:** Du byttet ut klienten med Inspector, og gjorde selv jobben modellen gjorde.
 
-Begge snakker med den samme serveren og bruker de samme verktøyene. I Inspector velger du selv verktøy og fyller inn feltene. Via Claude Code/OpenCode gjør modellen det for deg, basert på beskrivelsene i verktøylisten.
-
-</details>
-
-## 1d – Hvor ble det lagret?
-
-**Claude Code:** `claude mcp add` lagrer som standard serveren bare for deg, i dette prosjektet (scope `local`). Prøv:
-
-```bash
-claude mcp get playwright
+```
+1b:  Du → modellen → Claude Code/OpenCode (klient) → Playwright (server)
+1c:  Du            → Inspector (klient)            → Playwright (server)
 ```
 
-Det finnes tre scopes:
-
-| Scope              | Hvem får serveren                 | Hvor lagres den      |
-| ------------------ | --------------------------------- | -------------------- |
-| `local` (standard) | Bare deg, bare i dette prosjektet | `~/.claude.json`     |
-| `project`          | Alle som kloner repoet            | `.mcp.json` i repoet |
-| `user`             | Bare deg, i alle prosjekter       | `~/.claude.json`     |
-
-**OpenCode:** serveren ligger i `opencode.json` i repoet, altså delt med alle som kloner det. Vil du ha den bare for deg selv i alle prosjekter, legger du den i `~/.config/opencode/opencode.json`.
+Serveren var den samme hele veien, og den vet ikke om det er en modell eller et menneske som spør. Det er det MCP handler om: alle klienter kan bruke alle servere.

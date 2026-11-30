@@ -2,7 +2,7 @@
 
 Lær hvordan du kobler deg opp mot en MCP-server: først en lokal server (Playwright), så en remote server (Figma), og til slutt en server du velger selv.
 
-## Del 1
+## Del 1: Koble seg opp mot lokal og remote MCP server
 
 1. [Oppgave 1: Koble til en lokal MCP-server](del-1/oppgave-1-lokal-server.md)
 2. [Oppgave 2: Koble til en remote MCP-server (Figma)](del-1/oppgave-2-remote-server.md)
