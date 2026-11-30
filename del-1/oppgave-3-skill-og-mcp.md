@@ -42,15 +42,7 @@ En skill kan beskrive hvordan en oppgave skal løses, mens en MCP-server gir age
 
 En skill alene kan ikke åpne en nettleser, og uten skillen må du forklare hva som skal sjekkes hver gang.
 
-## Når bruker du hva?
-
-|                  | Skill                                        | MCP-server                                     |
-| ---------------- | -------------------------------------------- | ---------------------------------------------- |
-| Gir agenten      | En oppskrift: _hva_ og _hvordan_             | Verktøy: evnen til å _gjøre_ noe               |
-| Bruk den når     | Noe gjøres ofte, og skal gjøres likt av alle | Agenten trenger tilgang til noe den ikke har   |
-| I julekalenderen | Den daglige sjekken av lukene                | Playwright, for å åpne appen og ta skjermbilde |
-
-## Ekstra: En skill uten verktøynavn
+## La agenten velge verktøy selv
 
 Skru Playwright på igjen. Åpne `.claude/skills/sjekk-julekalender/SKILL.md`, og endre første steg fra:
 
