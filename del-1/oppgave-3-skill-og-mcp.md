@@ -1,13 +1,15 @@
 # Oppgave 3: Skill eller MCP?
 
-**Mål:** Forstå når du trenger en skill, når du trenger en MCP-server, og hvorfor de ofte brukes sammen.
+**Mål:** Forstå forskjellen mellom en skill og en MCP-server, når du bruker dem, og hvordan de kan jobbe sammen.
 
-Teamet bak julekalenderen vil sjekke hver dag at appen ser riktig ut: 24 luker, og riktige luker åpne. Det betyr to ting:
+Til nå har vi brukt MCP til å gi AI-agenten tilgang til verktøy. Men hvordan forteller vi agenten hvordan den skal bruke disse verktøyene for å løse en bestemt oppgave?
 
-- En fast fremgangsmåte som alle bruker likt → det er en skill.
-- Et verktøy som kan åpne appen og ta skjermbilde → det er en MCP-server.
+Teamet bak julekalenderen vil sjekke hver dag at appen ser riktig ut: 24 luker, og riktige luker åpne.
 
-Sjekk at appen fra oppgave 2 kjører (`npm run dev` i `julekalender/`), og start verktøyet i **repo-mappen**.
+Før du starter:
+
+- Start appen i en egen terminal: `npm run dev` i `julekalender/`. Åpne <http://localhost:5173> og se at kalenderen vises.
+- Start verktøyet i **repo-mappen**, og sjekk at `playwright` står som tilkoblet (`/mcp` i Claude Code, `opencode mcp list` i OpenCode).
 
 ## 3a – Bruk skillen
 
@@ -20,18 +22,20 @@ Bruk skillen:
 
 Se at agenten først laster skillen, og så bruker Playwright-verktøyene for å følge oppskriften.
 
-## 3b – Skru av Playwright
+## 3b – Disable Playwright
 
 - **Claude Code:** skriv `/mcp`, velg `playwright` og velg **Disable**.
 - **OpenCode:** legg til `"enabled": false` på `playwright` i `opencode.json`.
 
-Start verktøyet på nytt, og kjør skillen igjen. Hva skjer nå?
+Agenten prøver kanskje å finne en annen vei, for eksempel å kjøre Playwright via terminalen. Svar **No**. Vi vil se hva som skjer uten MCP-serveren.
 
-> Når du er ferdig, skrur du Playwright på igjen på samme måte (**Enable** i `/mcp`, eller fjern `"enabled": false`).
+Start verktøyet på nytt, og kjør skillen igjen. Hva skjer nå?
 
 ## 3c – Hva gjorde hva?
 
-Uten Playwright hadde agenten fortsatt oppskriften, men ingen nettleser. Den prøver kanskje å hente siden på en annen måte, for eksempel med `curl`. Men appen er bygget med React, så HTML-en den får er nesten tom, og den kan ikke telle lukene.
+Skillen forsvant ikke da vi deaktiverte Playwright. Agenten hadde fortsatt instruksjonene, men manglet verktøyene den trengte for å utføre oppgaven.
+
+En skill kan beskrive hvordan en oppgave skal løses, mens en MCP-server gir agenten verktøyene den trenger for å gjennomføre den.
 
 - **Skillen** sa _hva_ som skulle sjekkes og _hvordan_ svaret skulle se ut.
 - **Playwright-serveren** ga agenten verktøyene som trengtes for å gjøre det: åpne siden, lese den og ta skjermbilde.
@@ -45,3 +49,21 @@ En skill alene kan ikke åpne en nettleser, og uten skillen må du forklare hva 
 | Gir agenten      | En oppskrift: _hva_ og _hvordan_             | Verktøy: evnen til å _gjøre_ noe               |
 | Bruk den når     | Noe gjøres ofte, og skal gjøres likt av alle | Agenten trenger tilgang til noe den ikke har   |
 | I julekalenderen | Den daglige sjekken av lukene                | Playwright, for å åpne appen og ta skjermbilde |
+
+## Ekstra: En skill uten verktøynavn
+
+Skru Playwright på igjen. Åpne `.claude/skills/sjekk-julekalender/SKILL.md`, og endre første steg fra:
+
+```
+1. Åpne http://localhost:5173 med Playwright.
+```
+
+til:
+
+```
+1. Åpne http://localhost:5173.
+```
+
+Kjør skillen igjen. Hvilket verktøy valgte agenten nå?
+
+Skillen sier bare _hva_ som skal gjøres, så agenten må selv velge verktøy fra listen den har, akkurat som i oppgave 1b. En skill som ikke er bundet til ett bestemt verktøy, fungerer også om teamet senere bytter til en annen MCP-server.
