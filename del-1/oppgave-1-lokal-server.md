@@ -1,21 +1,16 @@
 # Oppgave 1: Koble til en lokal MCP-server
 
-**Mål:** Legg til din første MCP-server selv, bruk den via agenten, og bruk den så selv med Inspector, uten AI.
+**Mål:** Lær hvordan du kobler en MCP-server til AI-agenten din, bruker serverens verktøy med AI, og utfører de samme handlingene selv – uten AI.
 
-En **lokal server** er et program som kjører på din maskin. Du forteller verktøyet ditt _hvilken kommando_ som starter serveren, så starter verktøyet den for deg i bakgrunnen:
+I denne oppgaven skal du koble til Playwright MCP, en server som lar AI-agenten styre en nettleser. Du skal først la agenten utføre en oppgave for deg, og deretter gjøre det samme selv ved hjelp av MCP Inspector.
 
-```
-Claude Code / OpenCode ──starter──▶ MCP-server ──gjør jobben──▶ for eksempel en nettleser
-       (klient)                    (på DIN maskin)
-                ◀──── snakker sammen via stdio ────▶
-```
+En lokal MCP-server er et program som kjører på din egen maskin, og som tilbyr verktøy andre programmer kan bruke. Når du kobler en MCP-server til AI-agenten din, trenger du ikke starte serveren manuelt. Klienten (Claude Code eller OpenCode) starter den for deg når den trenger den.
 
-- Klienten (Claude Code eller OpenCode) og serveren sender meldinger til hverandre via **stdio** (standard input/output): tekst inn og ut av programmet.
-- Serveren lever bare så lenge klienten kjører. Avslutter du Claude Code eller OpenCode, stopper serveren også.
+Klienten og MCP-serveren kommuniserer via stdio (standard input og output). Det betyr at de sender meldinger til hverandre gjennom programmet som kjører på maskinen din.
 
-Vi bruker **Playwright MCP**, en server fra Microsoft som lar agenten styre en nettleser: åpne sider, klikke, skrive i felt og ta skjermbilder. Den må være lokal fordi den styrer en nettleser på _din_ maskin. I hverdagen er den nyttig for å la agenten teste appen du lager på `localhost`.
+Serveren startes av klienten og kjører så lenge klienten trenger den. Når klienten avsluttes, avsluttes normalt også serveren.
 
-## 1a – Legg til serveren
+## 1a – Koble til mcp serveren
 
 Stå i repo-mappen.
 
@@ -49,28 +44,30 @@ claude mcp add playwright -- npx @playwright/mcp@latest
 
 `playwright` skal stå som tilkoblet i listen.
 
-## 1b – Bruk serveren
+## 1b – La AI agenten bruke serveren
 
-Vi bruker [TodoMVC](https://demo.playwright.dev/todomvc), en enkel gjøremålsliste som Playwright-teamet har laget for å vise fram verktøyet sitt.
+Nå skal du bruke MCP-serveren til å la AI-agenten styre en nettleser. Vi bruker [TodoMVC](https://demo.playwright.dev/todomvc), en enkel app for å holde oversikt over gjøremål.
 
-Start verktøyet og skriv:
+Start Claude Code eller OpenCode, og gi agenten følgende oppgave:
 
 ```
 Bruk Playwright til å åpne https://demo.playwright.dev/todomvc, legg til tre gjøremål for julen, og marker ett av dem som ferdig. Ta et skjermbilde til slutt.
 ```
 
-Et nettleservindu åpnes, og agenten skriver og klikker selv. Se på verktøykallene agenten gjør i terminalen. Legg merke til at navnene inneholder serverens navn (for eksempel `playwright` + `browser_navigate`).
+Se hva som skjer. Et nettleservindu åpnes, og agenten utfører oppgaven ved å bruke verktøyene fra Playwright MCP-serveren.
 
-**Se hva agenten så.** Playwright lagrer arbeidsfiler i mappen `.playwright-mcp/` i repoet:
+**Se hva agenten så.** Playwright lagrer lagrer informasjon om nettleserens tilstand og logger i mappen `.playwright-mcp/` i repoet:
 
-- **`page-….yml`:** en tekstversjon av siden etter hvert steg agenten tok. Åpne dem i rekkefølge, så ser du listen vokse og at gjøremålet blir `[checked]`. Det er denne teksten modellen leser for å vite hvordan siden ser ut. Den ser ikke et bilde.
-- **`console-….log`:** meldinger fra nettleserens konsoll, det samme du ser i DevTools. Når agenten tester din egen app, kan den finne JavaScript-feil her.
+- **`page-….yml`:**inneholder en tekstlig representasjon av nettsiden. Du kan se hvordan siden endrer seg etter hvert som agenten legger til og fullfører gjøremål.
+- **`console-….log`:** inneholder meldinger fra nettleserens konsoll. Dette kan blant annet hjelpe agenten med å oppdage JavaScript-feil når den tester en app.
 
-Legg merke til `ref`-ene (for eksempel `[ref=e8]` på tekstfeltet). Agenten bruker dem for å peke på akkurat det elementet den vil skrive i eller klikke på. Du trenger dem i 1c.
+inneholder meldinger fra nettleserens konsoll. Dette kan blant annet hjelpe agenten med å oppdage JavaScript-feil når den tester en app.
 
-## 1c – Gjør det samme selv med Inspector
+## 1c – Bruk MCP-serveren selv med Inspector
 
-MCP Inspector lar deg teste en MCP-server direkte, **uten AI**. Den viser alle verktøyene serveren har, og lar deg kjøre dem selv.
+Til nå har AI-agenten valgt verktøy og utført handlingene for deg. Nå skal du gjøre det samme selv – uten AI.
+
+MCP Inspector er et verktøy som lar deg koble deg direkte til en MCP-server, se hvilke verktøy serveren tilbyr, og kjøre dem manuelt.
 
 Åpne en ny terminal og kjør:
 
@@ -78,26 +75,25 @@ MCP Inspector lar deg teste en MCP-server direkte, **uten AI**. Den viser alle v
 npx @modelcontextprotocol/inspector npx @playwright/mcp@latest --isolated
 ```
 
-Inspector åpnes i nettleseren. Hvis ikke, åpne lenken som skrives ut i terminalen. Inspector leser ikke oppsettet ditt fra 1a. Den starter sin egen kopi av serveren med kommandoen du ga den.
-
 `--isolated` gir Inspector-kopien en helt ny nettleser som glemmer alt når den stopper. Uten den gjenbruker Playwright den samme nettleserprofilen hver gang, med gjøremål, cookies og innlogginger fra 1b.
 
-1. Slå på bryteren ved serveren, så den kobler til.
-2. Finn verktøylisten (**Tools**). Dette er nøyaktig den samme listen agenten leste i 1b.
-3. Velg `browser_navigate`, skriv `https://demo.playwright.dev/todomvc` i `url`-feltet og kjør verktøyet. Nå styrer _du_ nettleseren, ikke agenten.
-4. Se på svaret. Det inneholder ikke selve siden, bare en lenke til en snapshot-fil i `.playwright-mcp/`, akkurat som filene du så i 1b.
-5. Velg `browser_snapshot` og kjør den uten å fylle inn noe. Nå får du tekstversjonen av siden rett i svaret. Finn tekstfeltet: let etter `textbox "What needs to be done?"` og noter `ref`-verdien (for eksempel `e8`).
-6. Velg `browser_type`. Skriv `ref`-verdien fra steg 5 i `target`-feltet, bare selve verdien (for eksempel `e8`, ikke `ref=e8`). Skriv et gjøremål i `text`, f.eks: `Pakke inn gaver`, slå på `submit` (det trykker Enter) og kjør verktøyet. Gjøremålet dukker opp i nettleseren.
+**Utforsk Verktøyene:**
+
+1. Slå på tilkoblingen til serveren i Inspector
+2. Åpne Tools for å se hvilke verktøy serveren tilbyr
+3. Velg `browser_navigate`, skriv `https://demo.playwright.dev/todomvc` i `url`-feltet og kjør verktøyet. Nå styrer _du_ nettleseren, ikke agenten
+4. Se på svaret. Det inneholder ikke selve siden, bare en lenke til en snapshot-fil i `.playwright-mcp/`, akkurat som filene du så i 1b
+5. Velg `browser_snapshot` og kjør den uten å fylle inn noe. Nå får du tekstversjonen av siden rett i svaret. Finn tekstfeltet: let etter `textbox "What needs to be done?"` og noter `ref`-verdien (for eksempel `e8`)
+6. Velg `browser_type`. Skriv `ref`-verdien fra steg 5 i `target`-feltet, bare selve verdien (for eksempel `e8`, ikke `ref=e8`). Skriv et gjøremål i `text`, f.eks: `Pakke inn gaver`, slå på `submit` (det trykker Enter) og kjør verktøyet. Gjøremålet dukker opp i nettleseren
 
 ### Hva har du egentlig gjort?
 
-- **1a:** Du ga klienten en _kommando_ som starter serveren.
-- **1b:** Klienten hentet verktøylisten fra serveren, og modellen valgte verktøy og fylte inn feltene.
-- **1c:** Du byttet ut klienten med Inspector, og gjorde selv jobben modellen gjorde.
+Du har nå koblet til en MCP-server, brukt den via AI-agenten og utført verktøykallene selv med MCP Inspector.
+MCP-serveren trenger ikke å vite om det er en AI-modell eller et menneske som bruker den. Den tilbyr verktøy, og klienten bestemmer hvilke verktøy som skal brukes og med hvilke argumenter.
+
+Det er dette som er kjernen i MCP: En standardisert måte å gjøre verktøy tilgjengelige for ulike klienter. AI-agenten kan bruke verktøyene, men du kan også koble til andre klienter og bruke de samme verktøyene uten AI.
 
 ```
 1b:  Du → modellen → Claude Code/OpenCode (klient) → Playwright (server)
 1c:  Du            → Inspector (klient)            → Playwright (server)
 ```
-
-Serveren var den samme hele veien, og den vet ikke om det er en modell eller et menneske som spør. Det er det MCP handler om: alle klienter kan bruke alle servere.
