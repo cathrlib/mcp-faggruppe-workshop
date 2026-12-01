@@ -17,7 +17,7 @@ server.registerTool(
       "Viser de neste avgangene fra en holdeplass, med sanntid. " +
       "Krever holdeplassens id – bruk finn_holdeplass først hvis du bare har navnet.",
     inputSchema: z.object({
-      holdeplassId: z.string().describe("Holdeplassens id, f.eks. 'NSR:StopPlace:337'"),
+      holdeplassId: z.string().describe("Holdeplassens id, f.eks. 'NSR:StopPlace:58404'"),
     }),
   },
   async ({ holdeplassId }) => {
@@ -47,7 +47,7 @@ npx @modelcontextprotocol/inspector node src/index.ts
 ```
 
 1. Koble til og åpne Tools. Nå skal du se to verktøy
-2. Velg `neste_avganger`, skriv `NSR:StopPlace:337` i `holdeplassId`-feltet og kjør verktøyet
+2. Velg `neste_avganger`, skriv `NSR:StopPlace:58404` i `holdeplassId`-feltet og kjør verktøyet
 3. Du skal få en liste med avganger fra Nationaltheatret
 
 ## 5c – La agenten bruke verktøyet

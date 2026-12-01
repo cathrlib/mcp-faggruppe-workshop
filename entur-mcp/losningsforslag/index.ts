@@ -26,7 +26,7 @@ server.registerTool(
     title: "Finn holdeplass",
     description:
       "Søker etter holdeplasser/stasjoner for kollektivtransport i Norge ut fra navn. " +
-      "Returnerer holdeplassens id (f.eks. NSR:StopPlace:337), som trengs av andre Entur-verktøy.",
+      "Returnerer holdeplassens id (f.eks. NSR:StopPlace:58404), som trengs av andre Entur-verktøy.",
     inputSchema: z.object({
       sok: z.string().describe("Navnet (eller deler av navnet) på holdeplassen, f.eks. 'Nationaltheatret'"),
     }),
@@ -49,7 +49,7 @@ server.registerTool(
       "Viser de neste avgangene (med sanntid der det finnes) fra en holdeplass. " +
       "Krever holdeplassens id – bruk finn_holdeplass først hvis du bare har navnet.",
     inputSchema: z.object({
-      holdeplassId: z.string().describe("Holdeplassens id, f.eks. 'NSR:StopPlace:337'"),
+      holdeplassId: z.string().describe("Holdeplassens id, f.eks. 'NSR:StopPlace:58404'"),
       antall: z.number().int().min(1).max(30).default(10).describe("Hvor mange avganger som skal vises"),
     }),
   },

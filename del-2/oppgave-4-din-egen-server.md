@@ -33,7 +33,7 @@ npx @modelcontextprotocol/inspector node src/index.ts
 1. Slå på tilkoblingen til serveren i Inspector
 2. Åpne Tools. Du skal se ett verktøy: `finn_holdeplass`
 3. Klikk på verktøyet og se på beskrivelsen og `sok`-feltet. Dette er alt agenten får vite om verktøyet
-4. Skriv `Nationaltheatret` i `sok`-feltet og kjør verktøyet. Svaret inneholder en id, for eksempel `NSR:StopPlace:337`
+4. Skriv `Nationaltheatret` i `sok`-feltet og kjør verktøyet. Svaret inneholder en id, for eksempel `NSR:StopPlace:58404`
 
 La Inspector stå åpen, du trenger den igjen i oppgave 5.
 
