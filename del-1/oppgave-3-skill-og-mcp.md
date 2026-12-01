@@ -4,7 +4,7 @@
 
 Til nå har vi brukt MCP til å gi AI-agenten tilgang til verktøy. Men hvordan forteller vi agenten hvordan den skal bruke disse verktøyene for å løse en bestemt oppgave?
 
-Teamet bak julekalenderen vil sjekke hver dag at appen ser riktig ut: 24 luker, og riktige luker åpne.
+Teamet bak julekalenderen vil ha en fast måte å sjekke at appen ser riktig ut: 24 luker, luke 1 åpen og resten lukket.
 
 Før du starter:
 
@@ -15,7 +15,7 @@ Før du starter:
 
 Skillen ligger allerede i repoet: `.claude/skills/sjekk-julekalender/SKILL.md`. Den ber agenten åpne appen i nettleseren, telle at det er 24 luker, sjekke at luke 1 er åpen og resten lukket, ta et skjermbilde og rapportere hva som stemmer og hva som avviker. Åpne den og se hvordan den er bygget opp.
 
-Bruk skillen:
+Åpne en ny terminal og bruk skillen:
 
 - **Claude Code:** skriv `/sjekk-julekalender`
 - **OpenCode:** skriv `@sjekk-julekalender`

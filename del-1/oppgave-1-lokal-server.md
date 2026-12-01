@@ -6,8 +6,7 @@ I denne oppgaven skal du koble til Playwright MCP, en server som lar AI-agenten 
 
 En lokal MCP-server er et program som kjører på din egen maskin, og som tilbyr verktøy andre programmer kan bruke. Når du kobler en MCP-server til AI-agenten din, trenger du ikke starte serveren manuelt. Klienten (Claude Code eller OpenCode) starter den for deg når den trenger den.
 
-Klienten og MCP-serveren kommuniserer via stdio (standard input og output). Det betyr at de sender meldinger til hverandre gjennom programmet som kjører på maskinen din.
-
+Klienten og MCP-serveren kommuniserer via stdio (standard input og output). Det betyr at de utveksler meldinger gjennom input- og output-strømmene til programmet som kjører på maskinen din.
 
 ## 1a – Koble til mcp serveren
 
@@ -55,12 +54,10 @@ Bruk Playwright til å åpne https://demo.playwright.dev/todomvc, legg til tre g
 
 Se hva som skjer. Et nettleservindu åpnes, og agenten utfører oppgaven ved å bruke verktøyene fra Playwright MCP-serveren.
 
-**Se hva agenten så.** Playwright lagrer lagrer informasjon om nettleserens tilstand og logger i mappen `.playwright-mcp/` i repoet:
+**Se hva agenten så.** Playwright lagrer informasjon om nettleserens tilstand og logger i mappen `.playwright-mcp/` i repoet:
 
-- **`page-….yml`:**inneholder en tekstlig representasjon av nettsiden. Du kan se hvordan siden endrer seg etter hvert som agenten legger til og fullfører gjøremål.
-- **`console-….log`:** inneholder meldinger fra nettleserens konsoll. Dette kan blant annet hjelpe agenten med å oppdage JavaScript-feil når den tester en app.
-
-inneholder meldinger fra nettleserens konsoll. Dette kan blant annet hjelpe agenten med å oppdage JavaScript-feil når den tester en app.
+- **`page-….yml`:** inneholder en tekstlig representasjon av nettsiden. Du kan se hvordan siden endrer seg etter hvert som agenten legger til og fullfører gjøremål.
+- **`console-….log`:** inneholder meldinger fra nettleserens konsoll.
 
 ## 1c – Bruk MCP-serveren selv med Inspector
 
@@ -74,8 +71,6 @@ MCP Inspector er et verktøy som lar deg koble deg direkte til en MCP-server, se
 npx @modelcontextprotocol/inspector npx @playwright/mcp@latest --isolated
 ```
 
-`--isolated` gir Inspector-kopien en helt ny nettleser som glemmer alt når den stopper. Uten den gjenbruker Playwright den samme nettleserprofilen hver gang, med gjøremål, cookies og innlogginger fra 1b.
-
 **Utforsk Verktøyene:**
 
 1. Slå på tilkoblingen til serveren i Inspector
@@ -83,7 +78,7 @@ npx @modelcontextprotocol/inspector npx @playwright/mcp@latest --isolated
 3. Velg `browser_navigate`, skriv `https://demo.playwright.dev/todomvc` i `url`-feltet og kjør verktøyet. Nå styrer _du_ nettleseren, ikke agenten
 4. Se på svaret. Det inneholder ikke selve siden, bare en lenke til en snapshot-fil i `.playwright-mcp/`, akkurat som filene du så i 1b
 5. Velg `browser_snapshot` og kjør den uten å fylle inn noe. Nå får du tekstversjonen av siden rett i svaret. Finn tekstfeltet: let etter `textbox "What needs to be done?"` og noter `ref`-verdien (for eksempel `e8`)
-6. Velg `browser_type`. Skriv `ref`-verdien fra steg 5 i `target`-feltet, bare selve verdien (for eksempel `e8`, ikke `ref=e8`). Skriv et gjøremål i `text`, f.eks: `Pakke inn gaver`, slå på `submit` (det trykker Enter) og kjør verktøyet. Gjøremålet dukker opp i nettleseren
+6. Velg `browser_type`. Skriv `ref`-verdien fra steg 5 i `target`-feltet, bare selve verdien (for eksempel `e8`). Skriv et gjøremål i `text`, f.eks: `Pakke inn gaver`, velg `submit` og kjør verktøyet. Gjøremålet dukker opp i nettleseren
 
 ### Hva har du egentlig gjort?
 
