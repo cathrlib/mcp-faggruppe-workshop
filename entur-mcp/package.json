@@ -1,0 +1,23 @@
+{
+  "name": "entur-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Din egen MCP-server mot Entur sitt reise-API",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "sjekk-api": "node src/sjekk-api.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.21",
+    "typescript": "5.9.3"
+  }
+}
