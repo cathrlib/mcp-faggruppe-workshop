@@ -8,7 +8,6 @@ En lokal MCP-server er et program som kjører på din egen maskin, og som tilbyr
 
 Klienten og MCP-serveren kommuniserer via stdio (standard input og output). Det betyr at de sender meldinger til hverandre gjennom programmet som kjører på maskinen din.
 
-Serveren startes av klienten og kjører så lenge klienten trenger den. Når klienten avsluttes, avsluttes normalt også serveren.
 
 ## 1a – Koble til mcp serveren
 
