@@ -31,7 +31,12 @@ server.registerTool(
 );
 ```
 
-Finn de fire delene fra 4a: navn, beskrivelse, input-skjema og funksjon. Legg merke til at beskrivelsen forteller modellen at den må bruke `finn_holdeplass` først.
+Åpne `entur-mcp/src/index.ts` og finn koden du nettopp limte inn. Finn de fire delene fra 4a:
+
+- **Navn:** det første argumentet til `registerTool` – hva heter verktøyet?
+- **Beskrivelse:** tekststrengen i `description` – hva står det der om `finn_holdeplass`? Dette er alt agenten får vite om når den skal bruke verktøyet.
+- **Input-skjema:** `z.object(...)` – hvilket felt forventer verktøyet å få inn?
+- **Funksjon:** `async ({ holdeplassId }) => { ... }` – hva gjør den med feltet den får inn?
 
 ## 5b – Test verktøyet med Inspector
 
