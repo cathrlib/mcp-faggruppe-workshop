@@ -1,7 +1,5 @@
 # MCP-workshop
 
-En workshop om MCP-servere: fra lokal Playwright-server til remote Figma-server, forskjellen mellom MCP og skills, og til slutt din egen MCP-server.
-
 ## Del 1: Koble seg opp mot lokal og remote MCP server
 
 1. [Oppgave 1: Koble til en lokal MCP-server: Playwright](del-1/oppgave-1-lokal-server.md)
