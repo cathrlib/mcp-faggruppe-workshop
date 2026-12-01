@@ -44,11 +44,11 @@ Stå i repo-mappen.
 **Claude Code**:
 
 ```bash
-claude mcp add entur -- node "$(pwd)/entur-mcp/src/index.ts"
+claude mcp add entur -- node entur-mcp/src/index.ts
 ```
 
 - `entur` er navnet _du_ gir serveren.
-- Alt etter `--` er kommandoen som starter serveren. `$(pwd)` gjør stien absolutt, slik at serveren alltid blir funnet.
+- Alt etter `--` er kommandoen som starter serveren. Kjør kommandoen fra repo-mappen, slik at den relative stien blir funnet.
 
 **OpenCode** – legg til `entur` i `opencode.json` i repo-mappen, ved siden av serverne fra del 1. Husk kommaet mellom dem:
 
